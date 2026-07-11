@@ -12,7 +12,7 @@ A powerful, fully client-side single-page web app for creating price quotes with
 - **Multi-Product Quotes** — Add any number of products, each with its own name, unit price, and quantity.
 - **Drag-and-Drop Reordering** — Rearrange product rows by dragging.
 - **Auto-fill Quote Name** — On a fresh quote, the quote name is automatically populated from the first product name and any memo text you type. Manual edits to the quote name input disable auto-fill.
-- **Per-Product Deductions** — Toggle a deduction line on any product (e.g. "Less: Charger"). The deduction amount is subtracted after the discount is applied.
+- **Per-Product Deductions** — Toggle a deduction line on any product (e.g. "Less: Charger"). The deduction amount is subtracted first, then the discount is applied on the remaining amount.
 
 ### 2. Flexible Discounts
 

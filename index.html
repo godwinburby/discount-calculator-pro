@@ -733,46 +733,42 @@
             if (!product) return;
 
             product.subtotal = product.unitPrice * product.units;
-            let finalPrice = product.subtotal;
             product.discountAmount = 0;
 
             const discValue = product.discountValue;
             const subtotal = product.subtotal;
 
+            // Deduction is subtracted first to get the base for discount
+            const base = Math.max(0, subtotal - (product.deductionEnabled ? (product.deductionAmount || 0) : 0));
+            let finalPrice = base;
+
             switch (product.discountType) {
                 case 'percentage':
                     if (discValue > 0) {
-                        const discount = (subtotal * (discValue / 100));
-                        product.discountAmount = Math.min(discount, subtotal);
-                        finalPrice = subtotal - product.discountAmount;
+                        const discount = (base * (discValue / 100));
+                        product.discountAmount = Math.min(discount, base);
+                        finalPrice = base - product.discountAmount;
                     }
                     break;
                 case 'amount':
-                    product.discountAmount = Math.min(discValue, subtotal);
-                    finalPrice = subtotal - product.discountAmount;
+                    product.discountAmount = Math.min(discValue, base);
+                    finalPrice = base - product.discountAmount;
                     break;
                 case 'final':
-                    finalPrice = Math.max(0, Math.min(discValue, subtotal));
-                    product.discountAmount = subtotal - finalPrice;
+                    finalPrice = Math.max(0, Math.min(discValue, base));
+                    product.discountAmount = base - finalPrice;
                     break;
-            }
-
-            // Apply deduction after discount
-            if (product.deductionEnabled && product.deductionAmount > 0) {
-                finalPrice = Math.max(0, finalPrice - product.deductionAmount);
             }
 
             product.discountedPrice = finalPrice;
-            
-            if (product.subtotal > 0) {
-                product.discountPercentage = (product.discountAmount / product.subtotal) * 100;
+
+            if (base > 0) {
+                product.discountPercentage = (product.discountAmount / base) * 100;
             } else {
                 product.discountPercentage = 0;
             }
 
-            updateProductDisplay(id); 
-            // We do NOT call updateGrandTotals here to avoid multiple calls during bulk updates.
-            // It will be called by updateUI or explicitly before sharing.
+            updateProductDisplay(id);
         }
 
         // FIX: Function to force recalculation of all product totals
@@ -1572,30 +1568,34 @@
             const safeProducts = Array.isArray(quoteData.products) ? quoteData.products : [];
 
             for (const product of safeProducts) {
-                // Parse numbers safely
                 const unitPrice = parseFloat(product.unitPrice) || 0;
                 const units = parseFloat(product.units) || 0;
                 const discValue = parseFloat(product.discountValue) || 0;
-                
-                // Calculate product subtotal
+
                 const subtotal = unitPrice * units;
-                let finalPrice = subtotal;
+
+                // Apply deduction before discount
+                const deductionAmount = parseFloat(product.deductionAmount) || 0;
+                const deductionEnabled = product.deductionEnabled === true;
+                const base = Math.max(0, subtotal - (deductionEnabled ? deductionAmount : 0));
+
+                let finalPrice = base;
                 let discountAmount = 0;
 
                 switch (product.discountType) {
                     case 'percentage':
                         if (discValue > 0) {
-                            discountAmount = Math.min((subtotal * (discValue / 100)), subtotal);
-                            finalPrice = subtotal - discountAmount;
+                            discountAmount = Math.min((base * (discValue / 100)), base);
+                            finalPrice = base - discountAmount;
                         }
                         break;
                     case 'amount':
-                        discountAmount = Math.min(discValue, subtotal);
-                        finalPrice = subtotal - discountAmount;
+                        discountAmount = Math.min(discValue, base);
+                        finalPrice = base - discountAmount;
                         break;
                     case 'final':
-                        finalPrice = Math.max(0, Math.min(discValue, subtotal));
-                        discountAmount = subtotal - finalPrice;
+                        finalPrice = Math.max(0, Math.min(discValue, base));
+                        discountAmount = base - finalPrice;
                         break;
                 }
 
