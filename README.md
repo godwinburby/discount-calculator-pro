@@ -72,6 +72,7 @@ Upload a product catalog from CSV or Excel (`.xlsx`/`.xls`) and reuse products a
 | **Export CSV** | Download the complete price list as a UTF-8 CSV file with Product Name and Unit Price columns. |
 | **Delete Selected** | Delete checked products from the price list after confirmation. |
 | **Add** | Add one product directly from its price-list row to the current quote. |
+| **Add** | Add one product directly from its price-list row to the current quote. |
 | **Clear All** | Two-tap confirmation to wipe the entire price list. |
 | **Import Choice** | When uploading to an existing price list, choose whether to add to or replace the current list. |
 
