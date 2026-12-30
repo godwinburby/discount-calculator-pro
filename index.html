@@ -2314,6 +2314,7 @@ Tax Applied (${totals.globalTaxRate.toFixed(1)}%): *+${format(totals.taxAmount)}
             const item = getSavedPriceList().find(product => product.id === id);
             if (!item) return;
             applyPriceListProducts([item]);
+            selectedPriceListIds.clear();
             closePriceListModal();
             showMessage('Added ' + item.name + ' to the quote.', 'success');
         }
@@ -2469,6 +2470,7 @@ Tax Applied (${totals.globalTaxRate.toFixed(1)}%): *+${format(totals.taxAmount)}
             const list = getSavedPriceList();
             if (list.length === 0) { showMessage('Price list is empty.', 'warning'); return; }
             applyPriceListProducts(list);
+            selectedPriceListIds.clear();
             closePriceListModal();
             showMessage(`✅ Loaded all ${list.length} products to quote.`, 'success');
         }
@@ -2482,6 +2484,7 @@ Tax Applied (${totals.globalTaxRate.toFixed(1)}%): *+${format(totals.taxAmount)}
                 return;
             }
             applyPriceListProducts(filtered);
+            selectedPriceListIds.clear();
             closePriceListModal();
             showMessage(`✅ Loaded ${filtered.length} filtered product(s) to quote.`, 'success');
         }
