@@ -72,6 +72,46 @@
         }
         .product-autocomplete-option { display:flex; justify-content:space-between; gap:.75rem; width:100%; padding:.65rem .75rem; text-align:left; }
         .product-autocomplete-option:hover, .product-autocomplete-option.active { background:#eef2ff; }
+        /* Price list manager: compact, consistent layout inspired by Quotation Creator */
+        .price-manager-modal { width:min(860px,94vw); max-width:none; max-height:90vh; padding:0; display:flex; flex-direction:column; overflow:hidden; }
+        .price-manager-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid #e2e8f0; flex:none; }
+        .price-manager-head h3 { margin:0; font-size:1.2rem; font-weight:800; color:#1f2937; }
+        .price-manager-close { border:0; background:transparent; color:#64748b; font-size:1.5rem; line-height:1; padding:4px 8px; border-radius:8px; }
+        .price-manager-close:hover { background:#f1f5f9; color:#111827; }
+        .price-manager-body { padding:14px 18px 16px; min-height:0; display:flex; flex-direction:column; }
+        .price-manager-search { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; margin-bottom:8px; }
+        .price-manager-search input { width:100%; min-width:0; padding:.7rem .8rem; border:1px solid #cbd5e1; border-radius:.5rem; }
+        .price-manager-search span { color:#64748b; font-size:.8rem; white-space:nowrap; }
+        .price-manager-selection { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin:2px 0 10px; }
+        .price-manager-selection button,.price-action-secondary { background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:.5rem; padding:.48rem .75rem; font-size:.84rem; font-weight:600; }
+        .price-manager-list { max-height:min(53vh,480px); min-height:120px; overflow:auto; border:1px solid #e2e8f0; border-radius:.6rem; }
+        .price-manager-row { display:grid; grid-template-columns:22px minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:9px 12px; border-bottom:1px solid #e8edf2; }
+        .price-manager-row:last-child { border-bottom:0; }
+        .price-manager-row label { min-width:0; font-size:.9rem; font-weight:600; color:#334155; overflow-wrap:anywhere; cursor:pointer; }
+        .price-manager-row .price-manager-value { color:#263e59; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+        .price-manager-row-actions { display:flex; gap:6px; }
+        .price-manager-row-actions button { padding:.4rem .65rem; font-size:.8rem; line-height:1.2; border-radius:.45rem; white-space:nowrap; }
+        .price-manager-footer { margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0; display:grid; gap:9px; }
+        .price-manager-footer-note { color:#64748b; font-size:.78rem; }
+        .price-manager-footer-actions,.price-manager-footer-secondary { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+        .price-action-primary,.price-action-danger,.price-action-clear { border:0; border-radius:.5rem; padding:.55rem .85rem; color:#fff; font-size:.84rem; font-weight:700; }
+        .price-action-primary { background:#17466d; } .price-action-danger { background:#b93838; } .price-action-clear { background:#64748b; }
+        .price-action-primary:disabled,.price-action-danger:disabled { opacity:.45; cursor:not-allowed; }
+        .price-edit-dialog { width:min(440px,calc(100vw - 28px)); border:0; border-radius:12px; padding:0; box-shadow:0 18px 60px rgba(15,23,42,.3); }
+        .price-edit-dialog::backdrop { background:rgba(15,23,42,.55); }
+        .price-edit-fields { padding:18px; display:grid; gap:8px; }
+        .price-edit-fields label { font-size:.85rem; font-weight:700; color:#475569; }
+        .price-edit-fields input { width:100%; padding:.65rem .75rem; border:1px solid #cbd5e1; border-radius:.5rem; }
+        .price-edit-fields p { min-height:1.2em; color:#b91c1c; font-size:.8rem; margin:0; }
+        .price-edit-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:8px; }
+        @media(max-width:650px) {
+            .price-manager-body { padding:12px; }
+            .price-manager-row { grid-template-columns:22px minmax(0,1fr) auto; gap:8px; }
+            .price-manager-row .price-manager-value { grid-column:2; }
+            .price-manager-row-actions { grid-column:2/4; }
+            .price-manager-footer-actions > button,.price-manager-footer-secondary > button { flex:1 1 auto; }
+        }
+
         /* Drag and Drop Feedback */
         .dragging {
             opacity: 0.4;
@@ -371,26 +411,51 @@
     </div>
     <!-- Price List Modal -->
     <div id="pricelist-modal" class="modal">
-        <div class="modal-content w-full sm:max-w-2xl">
-            <div class="flex justify-between items-center mb-4 border-b pb-2">
-                <h3 class="text-2xl font-bold text-gray-800">🗂️ My Price List</h3>
-                <button onclick="closePriceListModal()" class="text-gray-500 hover:text-gray-800 p-1 rounded-full hover:bg-gray-100">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
+        <div class="modal-content price-manager-modal">
+            <div class="price-manager-head">
+                <h3>🗂️ My Price List</h3>
+                <button type="button" onclick="closePriceListModal()" class="price-manager-close" aria-label="Close price list">✕</button>
             </div>
-            <input type="text" id="pricelist-search" oninput="renderPriceListModal()" placeholder="Search products..." class="input-field w-full mb-3" />
-            <div id="pricelist-items" class="space-y-2 max-h-96 overflow-y-auto mb-4"></div>
-            <p id="pricelist-empty-state" class="text-center text-gray-500 mt-2 hidden">No products in your price list. Upload a CSV or Excel file.</p>
-            <div class="flex flex-col sm:flex-row gap-2 pt-3 border-t">
-                <button onclick="exportPriceListCsv()" class="w-full sm:w-auto bg-slate-700 hover:bg-slate-800 text-white font-semibold py-2 px-4 rounded-xl transition duration-200">⬇️ Export CSV</button>
-                <button onclick="deleteSelectedPriceListItems()" class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-xl transition duration-200">🗑️ Delete Selected</button>
-                <button onclick="loadPriceListToQuote()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl transition duration-200">➕ Load Selected</button>
-                <button id="load-filtered-btn" onclick="loadFilteredPriceListToQuote()" class="w-full sm:w-auto bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-2 px-4 rounded-xl transition duration-200">🔍 Load Filtered</button>
-                <button onclick="loadAllPriceListToQuote()" class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-xl transition duration-200">✅ Load All</button>
-                <button id="clear-pricelist-confirm" onclick="clearPriceList()" data-confirming="false" class="w-full sm:w-auto bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-xl transition duration-200 ml-auto">🗑️ Clear All</button>
+            <div class="price-manager-body">
+                <div class="price-manager-search">
+                    <input type="search" id="pricelist-search" oninput="renderPriceListModal()" placeholder="Search products (* and ? supported)…" aria-label="Search price list" />
+                    <span id="pricelist-count" aria-live="polite"></span>
+                </div>
+                <div class="price-manager-selection">
+                    <button type="button" onclick="selectAllFilteredPriceList()">Select all filtered</button>
+                    <button type="button" onclick="clearPriceListSelection()">Clear selection</button>
+                </div>
+                <div id="pricelist-items" class="price-manager-list" aria-live="polite"></div>
+                <p id="pricelist-empty-state" class="text-center text-gray-500 mt-2 hidden">No products in your price list. Upload a CSV or Excel file.</p>
+                <div class="price-manager-footer">
+                    <div class="price-manager-footer-note">Select products to add to the quote or delete from the price list.</div>
+                    <div class="price-manager-footer-actions">
+                        <button type="button" class="price-action-secondary" onclick="exportPriceListCsv()">⬇ Export CSV</button>
+                        <button type="button" class="price-action-danger" onclick="deleteSelectedPriceListItems()" id="delete-selected-prices-btn">Delete selected (0)</button>
+                        <button type="button" class="price-action-primary" onclick="loadPriceListToQuote()" id="load-selected-prices-btn">Load selected (0)</button>
+                    </div>
+                    <div class="price-manager-footer-secondary">
+                        <button type="button" class="price-action-secondary" onclick="loadFilteredPriceListToQuote()">Load filtered</button>
+                        <button type="button" class="price-action-secondary" onclick="loadAllPriceListToQuote()">Load all</button>
+                        <button type="button" class="price-action-clear" id="clear-pricelist-confirm" onclick="clearPriceList()" data-confirming="false">Clear all</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+    <dialog id="edit-price-list-dialog" class="price-edit-dialog">
+        <form method="dialog" id="edit-price-list-form" onsubmit="savePriceListEdit(event)">
+            <div class="price-manager-head"><h3>Edit product</h3><button type="button" class="price-manager-close" onclick="closePriceListEdit()" aria-label="Close edit dialog">✕</button></div>
+            <div class="price-edit-fields">
+                <label for="edit-price-list-name">Product name</label>
+                <input id="edit-price-list-name" type="text" maxlength="160" required />
+                <label for="edit-price-list-value">Unit price</label>
+                <input id="edit-price-list-value" type="number" min="0" step="0.01" required />
+                <p id="edit-price-list-error" role="alert"></p>
+                <div class="price-edit-actions"><button type="button" class="price-action-secondary" onclick="closePriceListEdit()">Cancel</button><button type="submit" class="price-action-primary">Save changes</button></div>
+            </div>
+        </form>
+    </dialog>
     <!-- Price List Import Choice Modal -->
     <div id="pricelist-import-choice-modal" class="modal">
         <div class="modal-content w-full sm:max-w-sm">
@@ -2186,54 +2251,121 @@ Tax Applied (${totals.globalTaxRate.toFixed(1)}%): *+${format(totals.taxAmount)}
             setTimeout(() => { modal.style.display = 'none'; }, 300);
         }
 
+        let selectedPriceListIds = new Set();
+        let editingPriceListId = null;
+
         function renderPriceListModal() {
             const list = getSavedPriceList();
-            const search = (document.getElementById('pricelist-search').value || '').toLowerCase();
+            const search = (document.getElementById('pricelist-search').value || '').trim();
             const container = document.getElementById('pricelist-items');
             const emptyState = document.getElementById('pricelist-empty-state');
+            const filtered = list.filter(item => matchGlob(item.name || '', search))
+                .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
 
-            const filtered = list.filter(p => matchGlob(p.name, search));
-
-            if (list.length === 0) {
+            document.getElementById('pricelist-count').textContent = filtered.length + ' of ' + list.length;
+            if (!list.length) {
                 container.innerHTML = '';
                 emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                container.innerHTML = filtered.length ? filtered.map(item => `
+                    <div class="price-manager-row">
+                        <input type="checkbox" class="pricelist-checkbox accent-indigo-600" data-id="${escapeHtml(item.id)}"
+                            aria-label="Select ${escapeHtml(item.name)}" ${selectedPriceListIds.has(item.id) ? 'checked' : ''}
+                            onchange="togglePriceListSelection('${escapeHtml(item.id)}', this.checked)" />
+                        <label for="price-item-${escapeHtml(item.id)}">${escapeHtml(item.name)}</label>
+                        <strong class="price-manager-value">${currentCurrency}${Number(item.unitPrice || 0).toFixed(2)}</strong>
+                        <div class="price-manager-row-actions">
+                            <button type="button" class="price-action-secondary" onclick="addSinglePriceListItem('${escapeHtml(item.id)}')">Add</button>
+                            <button type="button" class="price-action-secondary" onclick="openPriceListEdit('${escapeHtml(item.id)}')">Edit</button>
+                            <button type="button" class="price-action-danger" onclick="deletePriceListItem('${escapeHtml(item.id)}')">Delete</button>
+                        </div>
+                    </div>`).join('') : '<div class="text-center text-gray-400 py-6">No products match this search.</div>';
+            }
+            updatePriceListSelectionActions();
+        }
+
+        function togglePriceListSelection(id, checked) {
+            if (checked) selectedPriceListIds.add(id);
+            else selectedPriceListIds.delete(id);
+            updatePriceListSelectionActions();
+        }
+
+        function updatePriceListSelectionActions() {
+            const count = selectedPriceListIds.size;
+            document.getElementById('delete-selected-prices-btn').textContent = 'Delete selected (' + count + ')';
+            document.getElementById('load-selected-prices-btn').textContent = 'Load selected (' + count + ')';
+            document.getElementById('delete-selected-prices-btn').disabled = count === 0;
+            document.getElementById('load-selected-prices-btn').disabled = count === 0;
+        }
+
+        function selectAllFilteredPriceList() {
+            const search = document.getElementById('pricelist-search').value.trim();
+            getSavedPriceList().filter(item => matchGlob(item.name || '', search)).forEach(item => selectedPriceListIds.add(item.id));
+            renderPriceListModal();
+        }
+
+        function clearPriceListSelection() {
+            selectedPriceListIds.clear();
+            renderPriceListModal();
+        }
+
+        function addSinglePriceListItem(id) {
+            const item = getSavedPriceList().find(product => product.id === id);
+            if (!item) return;
+            applyPriceListProducts([item]);
+            closePriceListModal();
+            showMessage('Added ' + item.name + ' to the quote.', 'success');
+        }
+
+        function openPriceListEdit(id) {
+            const item = getSavedPriceList().find(product => product.id === id);
+            if (!item) return;
+            editingPriceListId = id;
+            document.getElementById('edit-price-list-name').value = item.name;
+            document.getElementById('edit-price-list-value').value = Number(item.unitPrice || 0);
+            document.getElementById('edit-price-list-error').textContent = '';
+            document.getElementById('edit-price-list-dialog').showModal();
+            document.getElementById('edit-price-list-name').focus();
+        }
+
+        function closePriceListEdit() {
+            const dialog = document.getElementById('edit-price-list-dialog');
+            if (dialog.open) dialog.close();
+            editingPriceListId = null;
+        }
+
+        function savePriceListEdit(event) {
+            event.preventDefault();
+            const name = document.getElementById('edit-price-list-name').value.trim().replace(/\\s+/g, ' ');
+            const price = Number(document.getElementById('edit-price-list-value').value);
+            const error = document.getElementById('edit-price-list-error');
+            const list = getSavedPriceList();
+            const item = list.find(product => product.id === editingPriceListId);
+            if (!item) return;
+            if (!name || !Number.isFinite(price) || price < 0) {
+                error.textContent = 'Enter a product name and a valid non-negative price.';
                 return;
             }
-            emptyState.classList.add('hidden');
-
-            container.innerHTML = filtered.map(item => `
-                <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-200">
-                    <input type="checkbox" class="pricelist-checkbox w-4 h-4 accent-indigo-600 flex-shrink-0" data-id="${item.id}" />
-                    <div class="flex-grow min-w-0">
-                        <input type="text" aria-label="Product name" value="${escapeHtml(item.name)}"
-                            onchange="updatePriceListItemName('${escapeHtml(item.id)}', this.value)"
-                            class="input-field w-full text-sm font-semibold mb-1" title="Edit product name" />
-                        <div class="text-sm text-indigo-600 font-bold">${currentCurrency}${Number(item.unitPrice || 0).toFixed(2)}</div>
-                    </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <input type="number" min="0" step="0.01"
-                            value="${item.unitPrice}"
-                            onchange="updatePriceListItemPrice('${item.id}', this.value)"
-                            class="input-field w-28 text-sm text-right"
-                            title="Edit price"
-                        />
-                        <button onclick="deletePriceListItem('${item.id}')" class="text-red-400 hover:text-red-600 p-1 rounded-full hover:bg-red-50 transition" title="Delete">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-
-            if (filtered.length === 0 && search) {
-                container.innerHTML = '<p class="text-center text-gray-400 py-4">No matching products.</p>';
+            if (list.some(product => product.id !== item.id && String(product.name || '').trim().toLowerCase() === name.toLowerCase())) {
+                error.textContent = 'A product with this name already exists.';
+                return;
             }
+            item.name = name;
+            item.unitPrice = price;
+            savePriceListToStorage(list);
+            closePriceListEdit();
+            renderPriceListModal();
+            showMessage('Product updated.', 'success');
         }
 
         function deletePriceListItem(id) {
-            let list = getSavedPriceList().filter(p => p.id !== id);
-            savePriceListToStorage(list);
+            const list = getSavedPriceList();
+            const item = list.find(product => product.id === id);
+            if (!item) return;
+            if (!window.confirm('Delete "' + item.name + '" from the price list?')) return;
+            savePriceListToStorage(list.filter(product => product.id !== id));
+            selectedPriceListIds.delete(id);
             renderPriceListModal();
             showMessage('Product removed from price list.', 'info');
         }
@@ -2261,17 +2393,14 @@ Tax Applied (${totals.globalTaxRate.toFixed(1)}%): *+${format(totals.taxAmount)}
         }
 
         function deleteSelectedPriceListItems() {
-            const selectedIds = Array.from(document.querySelectorAll('.pricelist-checkbox:checked')).map(cb => cb.dataset.id);
-            if (!selectedIds.length) {
-                showMessage('Select one or more products to delete.', 'warning');
-                return;
-            }
-            if (!window.confirm(`Delete ${selectedIds.length} selected product(s) from the price list? This cannot be undone.`)) return;
+            const selectedIds = [...selectedPriceListIds];
+            if (!selectedIds.length) return;
+            if (!window.confirm('Delete ' + selectedIds.length + ' selected product(s) from the price list? Existing quotations will not be changed.')) return;
             const selected = new Set(selectedIds);
-            const remaining = getSavedPriceList().filter(item => !selected.has(item.id));
-            savePriceListToStorage(remaining);
+            savePriceListToStorage(getSavedPriceList().filter(item => !selected.has(item.id)));
+            selectedPriceListIds.clear();
             renderPriceListModal();
-            showMessage(`Deleted ${selectedIds.length} product(s) from the price list.`, 'success');
+            showMessage('Deleted ' + selectedIds.length + ' product(s) from the price list.', 'success');
         }
 
         function exportPriceListCsv() {
@@ -2313,6 +2442,7 @@ Tax Applied (${totals.globalTaxRate.toFixed(1)}%): *+${format(totals.taxAmount)}
             const confirmBtn = document.getElementById('clear-pricelist-confirm');
             if (confirmBtn.dataset.confirming === 'true') {
                 localStorage.removeItem(PRICE_LIST_KEY);
+                selectedPriceListIds.clear();
                 confirmBtn.dataset.confirming = 'false';
                 confirmBtn.textContent = '🗑️ Clear All';
                 confirmBtn.classList.remove('bg-red-700', 'hover:bg-red-800');
@@ -2357,17 +2487,12 @@ Tax Applied (${totals.globalTaxRate.toFixed(1)}%): *+${format(totals.taxAmount)}
         }
 
         function loadPriceListToQuote() {
-            const checkboxes = document.querySelectorAll('.pricelist-checkbox:checked');
-            if (checkboxes.length === 0) {
-                showMessage('Tick the products you want to load first.', 'warning');
-                return;
-            }
-            const selectedIds = Array.from(checkboxes).map(cb => cb.dataset.id);
-            const list = getSavedPriceList();
-            const selected = list.filter(p => selectedIds.includes(p.id));
+            const selected = getSavedPriceList().filter(item => selectedPriceListIds.has(item.id));
+            if (!selected.length) return;
             applyPriceListProducts(selected);
+            selectedPriceListIds.clear();
             closePriceListModal();
-            showMessage(`✅ Loaded ${selected.length} product(s) to quote.`, 'success');
+            showMessage('Loaded ' + selected.length + ' product(s) to quote.', 'success');
         }
 
         // --- Initialization ---
