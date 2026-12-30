@@ -2337,7 +2337,7 @@ Tax Applied (${totals.globalTaxRate.toFixed(1)}%): *+${format(totals.taxAmount)}
 
         function savePriceListEdit(event) {
             event.preventDefault();
-            const name = document.getElementById('edit-price-list-name').value.trim().replace(/\\s+/g, ' ');
+            const name = document.getElementById('edit-price-list-name').value.trim().replace(/\s+/g, ' ');
             const price = Number(document.getElementById('edit-price-list-value').value);
             const error = document.getElementById('edit-price-list-error');
             const list = getSavedPriceList();
