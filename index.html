@@ -64,6 +64,14 @@
             }
         }
         
+        .product-autocomplete-menu {
+            position: absolute; z-index: 50; left: 0; right: 0; top: 100%;
+            max-height: 16rem; overflow-y: auto; background: #fff;
+            border: 1px solid #cbd5e1; border-radius: .5rem;
+            box-shadow: 0 8px 20px rgba(15,23,42,.12);
+        }
+        .product-autocomplete-option { display:flex; justify-content:space-between; gap:.75rem; width:100%; padding:.65rem .75rem; text-align:left; }
+        .product-autocomplete-option:hover, .product-autocomplete-option.active { background:#eef2ff; }
         /* Drag and Drop Feedback */
         .dragging {
             opacity: 0.4;
@@ -374,6 +382,8 @@
             <div id="pricelist-items" class="space-y-2 max-h-96 overflow-y-auto mb-4"></div>
             <p id="pricelist-empty-state" class="text-center text-gray-500 mt-2 hidden">No products in your price list. Upload a CSV or Excel file.</p>
             <div class="flex flex-col sm:flex-row gap-2 pt-3 border-t">
+                <button onclick="exportPriceListCsv()" class="w-full sm:w-auto bg-slate-700 hover:bg-slate-800 text-white font-semibold py-2 px-4 rounded-xl transition duration-200">⬇️ Export CSV</button>
+                <button onclick="deleteSelectedPriceListItems()" class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-xl transition duration-200">🗑️ Delete Selected</button>
                 <button onclick="loadPriceListToQuote()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl transition duration-200">➕ Load Selected</button>
                 <button id="load-filtered-btn" onclick="loadFilteredPriceListToQuote()" class="w-full sm:w-auto bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-2 px-4 rounded-xl transition duration-200">🔍 Load Filtered</button>
                 <button onclick="loadAllPriceListToQuote()" class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-xl transition duration-200">✅ Load All</button>
@@ -525,16 +535,23 @@
                     <div class="md:col-span-1">
                         <label class="block">
                             <span class="text-xs font-medium text-gray-500 md:hidden">Product Name</span>
-                            <input
-                                type="text"
-                                placeholder="Product Name (e.g., Laptop)"
-                                value="${name}"
-                                data-id="${id}"
-                                data-field="name"
-                                class="input-field text-lg font-semibold w-full"
-                                oninput="handleInput(event)"
-                                onclick="handleDragClick(event)"
-                            />
+                            <div class="relative">
+                                <input
+                                    type="text"
+                                    placeholder="Product Name (e.g., Laptop)"
+                                    value="${escapeHtml(name)}"
+                                    data-id="${id}"
+                                    data-field="name"
+                                    class="input-field text-lg font-semibold w-full"
+                                    oninput="handleProductNameInput(event)"
+                                    onfocus="showProductSuggestions(this)"
+                                    onkeydown="handleProductAutocompleteKeydown(event)"
+                                    onblur="hideProductSuggestionsLater(this)"
+                                    onclick="handleDragClick(event)"
+                                    autocomplete="off"
+                                />
+                                <div id="product-suggestions-${id}" class="product-autocomplete-menu hidden" role="listbox"></div>
+                            </div>
                         </label>
                     </div>
 
@@ -973,6 +990,95 @@
 
             calculateProductTotal(id);
             updateGrandTotals(); // Update totals after every single product input change
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
+        let activeProductSuggestionIndex = -1;
+
+        function getProductSuggestions(query) {
+            const normalized = String(query || '').trim().toLowerCase();
+            if (!normalized) return [];
+            return getSavedPriceList()
+                .filter(item => String(item.name || '').toLowerCase().includes(normalized))
+                .sort((a, b) => {
+                    const aStarts = String(a.name).toLowerCase().startsWith(normalized);
+                    const bStarts = String(b.name).toLowerCase().startsWith(normalized);
+                    return Number(bStarts) - Number(aStarts) || String(a.name).localeCompare(String(b.name));
+                })
+                .slice(0, 8);
+        }
+
+        function handleProductNameInput(event) {
+            handleInput(event);
+            showProductSuggestions(event.target);
+        }
+
+        function showProductSuggestions(input) {
+            const menu = document.getElementById(`product-suggestions-${input.dataset.id}`);
+            if (!menu) return;
+            const matches = getProductSuggestions(input.value);
+            activeProductSuggestionIndex = -1;
+            if (!matches.length) {
+                menu.innerHTML = '';
+                menu.classList.add('hidden');
+                return;
+            }
+            menu.innerHTML = matches.map((item, index) => `
+                <button type="button" class="product-autocomplete-option" role="option"
+                    data-index="${index}" onmousedown="selectProductSuggestion('${escapeHtml(input.dataset.id)}','${escapeHtml(item.id)}')">
+                    <span class="font-medium text-gray-800">${escapeHtml(item.name)}</span>
+                    <span class="text-sm font-semibold text-indigo-600 whitespace-nowrap">${currentCurrency}${Number(item.unitPrice || 0).toFixed(2)}</span>
+                </button>`).join('');
+            menu.classList.remove('hidden');
+        }
+
+        function selectProductSuggestion(productId, priceListId) {
+            const product = products.find(item => item.id === productId);
+            const saved = getSavedPriceList().find(item => item.id === priceListId);
+            if (!product || !saved) return;
+            product.name = saved.name;
+            product.unitPrice = Number(saved.unitPrice) || 0;
+            const row = document.getElementById(`product-${productId}`);
+            if (row) {
+                row.querySelector('[data-field="name"]').value = product.name;
+                row.querySelector('[data-field="unitPrice"]').value = product.unitPrice;
+                const menu = document.getElementById(`product-suggestions-${productId}`);
+                if (menu) menu.classList.add('hidden');
+            }
+            calculateProductTotal(productId);
+            updateGrandTotals();
+            if (products[0]?.id === productId) updateAutoFilledQuoteName();
+        }
+
+        function handleProductAutocompleteKeydown(event) {
+            const input = event.target;
+            const menu = document.getElementById(`product-suggestions-${input.dataset.id}`);
+            if (!menu || menu.classList.contains('hidden')) return;
+            const options = Array.from(menu.querySelectorAll('.product-autocomplete-option'));
+            if (!options.length) return;
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                activeProductSuggestionIndex = (activeProductSuggestionIndex + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+                options.forEach((option, index) => option.classList.toggle('active', index === activeProductSuggestionIndex));
+            } else if (event.key === 'Enter' && activeProductSuggestionIndex >= 0) {
+                event.preventDefault();
+                options[activeProductSuggestionIndex].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+            } else if (event.key === 'Escape') {
+                menu.classList.add('hidden');
+            }
+        }
+
+        function hideProductSuggestionsLater(input) {
+            const id = input.dataset.id;
+            setTimeout(() => {
+                const menu = document.getElementById(`product-suggestions-${id}`);
+                if (menu) menu.classList.add('hidden');
+            }, 120);
         }
 
         function addProduct(startEmpty = false) {
@@ -2099,8 +2205,10 @@ Tax Applied (${totals.globalTaxRate.toFixed(1)}%): *+${format(totals.taxAmount)}
                 <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-200">
                     <input type="checkbox" class="pricelist-checkbox w-4 h-4 accent-indigo-600 flex-shrink-0" data-id="${item.id}" />
                     <div class="flex-grow min-w-0">
-                        <div class="font-semibold text-gray-800 truncate">${item.name}</div>
-                        <div class="text-sm text-indigo-600 font-bold">${currentCurrency}${item.unitPrice.toFixed(2)}</div>
+                        <input type="text" aria-label="Product name" value="${escapeHtml(item.name)}"
+                            onchange="updatePriceListItemName('${escapeHtml(item.id)}', this.value)"
+                            class="input-field w-full text-sm font-semibold mb-1" title="Edit product name" />
+                        <div class="text-sm text-indigo-600 font-bold">${currentCurrency}${Number(item.unitPrice || 0).toFixed(2)}</div>
                     </div>
                     <div class="flex items-center gap-2 flex-shrink-0">
                         <input type="number" min="0" step="0.01"
@@ -2128,6 +2236,66 @@ Tax Applied (${totals.globalTaxRate.toFixed(1)}%): *+${format(totals.taxAmount)}
             savePriceListToStorage(list);
             renderPriceListModal();
             showMessage('Product removed from price list.', 'info');
+        }
+
+        function updatePriceListItemName(id, newName) {
+            const name = String(newName || '').trim();
+            if (!name) {
+                showMessage('Product name cannot be empty.', 'warning');
+                renderPriceListModal();
+                return;
+            }
+            const list = getSavedPriceList();
+            const item = list.find(p => p.id === id);
+            if (!item) return;
+            const duplicate = list.some(p => p.id !== id && String(p.name || '').trim().toLowerCase() === name.toLowerCase());
+            if (duplicate) {
+                showMessage('A product with this name already exists.', 'warning');
+                renderPriceListModal();
+                return;
+            }
+            item.name = name;
+            savePriceListToStorage(list);
+            showMessage('Product name updated.', 'success');
+            renderPriceListModal();
+        }
+
+        function deleteSelectedPriceListItems() {
+            const selectedIds = Array.from(document.querySelectorAll('.pricelist-checkbox:checked')).map(cb => cb.dataset.id);
+            if (!selectedIds.length) {
+                showMessage('Select one or more products to delete.', 'warning');
+                return;
+            }
+            if (!window.confirm(`Delete ${selectedIds.length} selected product(s) from the price list? This cannot be undone.`)) return;
+            const selected = new Set(selectedIds);
+            const remaining = getSavedPriceList().filter(item => !selected.has(item.id));
+            savePriceListToStorage(remaining);
+            renderPriceListModal();
+            showMessage(`Deleted ${selectedIds.length} product(s) from the price list.`, 'success');
+        }
+
+        function exportPriceListCsv() {
+            const list = getSavedPriceList();
+            if (!list.length) {
+                showMessage('Price list is empty. Nothing to export.', 'warning');
+                return;
+            }
+            const csvCell = value => {
+                const text = String(value ?? '');
+                return /[",\\r\\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+            };
+            const rows = [['Product Name', 'Unit Price'], ...list.map(item => [item.name, Number(item.unitPrice || 0)])];
+            const csv = '\\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\\r\\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `DiscountPro_Price_List_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showMessage(`Exported ${list.length} price list item(s) to CSV.`, 'success');
         }
 
         function updatePriceListItemPrice(id, newPrice) {
