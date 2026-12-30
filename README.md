@@ -65,12 +65,13 @@ Upload a product catalog from CSV or Excel (`.xlsx`/`.xls`) and reuse products a
 | Action | Behavior |
 |--------|----------|
 | **Upload Price List** | Import products from a CSV or Excel file. The parser auto-detects name and price columns. |
-| **My Price List** | Opens a modal with the saved products. Search by name with **glob patterns**. Edit product names and prices inline, delete individual items, or select multiple items for bulk deletion. |
+| **My Price List** | Opens a searchable product manager with glob-pattern search, filtered counts, select-all-filtered and clear-selection controls. Add an individual product, edit its name and price in a dialog, delete individual products, or bulk-delete selected products. |
 | **Load Selected** | Load only the checked products into the current quote. |
 | **Load Filtered** | Load all products matching the current search filter into the current quote. |
 | **Load All** | Load every product in the price list into the current quote. |
 | **Export CSV** | Download the complete price list as a UTF-8 CSV file with Product Name and Unit Price columns. |
 | **Delete Selected** | Delete checked products from the price list after confirmation. |
+| **Add** | Add one product directly from its price-list row to the current quote. |
 | **Clear All** | Two-tap confirmation to wipe the entire price list. |
 | **Import Choice** | When uploading to an existing price list, choose whether to add to or replace the current list. |
 
