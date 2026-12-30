@@ -10,6 +10,7 @@ A powerful, fully client-side single-page web app for creating price quotes with
 ### 1. Product Management
 
 - **Multi-Product Quotes** — Add any number of products, each with its own name, unit price, and quantity.
+- **Price List Autocomplete** — Type part of a saved product name in a quote row to see matching catalogue items; choose one to fill its name and unit price. Manual product entry remains available.
 - **Drag-and-Drop Reordering** — Rearrange product rows by dragging.
 - **Auto-fill Quote Name** — On a fresh quote, the quote name is automatically populated from the first product name and any memo text you type. Manual edits to the quote name input disable auto-fill.
 - **Per-Product Deductions** — Toggle a deduction line on any product (e.g. "Less: Charger"). The deduction amount is subtracted first, then the discount is applied on the remaining amount.
@@ -64,10 +65,14 @@ Upload a product catalog from CSV or Excel (`.xlsx`/`.xls`) and reuse products a
 | Action | Behavior |
 |--------|----------|
 | **Upload Price List** | Import products from a CSV or Excel file. The parser auto-detects name and price columns. |
-| **My Price List** | Opens a modal with the saved products. Search by name with **glob patterns**. Edit prices inline or delete individual items. |
+| **My Price List** | Opens a searchable product manager with glob-pattern search, filtered counts, select-all-filtered and clear-selection controls. Add an individual product, edit its name and price in a dialog, delete individual products, or bulk-delete selected products. |
 | **Load Selected** | Load only the checked products into the current quote. |
 | **Load Filtered** | Load all products matching the current search filter into the current quote. |
 | **Load All** | Load every product in the price list into the current quote. |
+| **Export CSV** | Download the complete price list as a UTF-8 CSV file with Product Name and Unit Price columns. |
+| **Delete Selected** | Delete checked products from the price list after confirmation. |
+| **Add** | Add one product directly from its price-list row to the current quote. |
+| **Add** | Add one product directly from its price-list row to the current quote. |
 | **Clear All** | Two-tap confirmation to wipe the entire price list. |
 | **Import Choice** | When uploading to an existing price list, choose whether to add to or replace the current list. |
 
