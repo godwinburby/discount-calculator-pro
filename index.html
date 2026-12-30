@@ -2270,7 +2270,7 @@ Tax Applied (${totals.globalTaxRate.toFixed(1)}%): *+${format(totals.taxAmount)}
                 emptyState.classList.add('hidden');
                 container.innerHTML = filtered.length ? filtered.map(item => `
                     <div class="price-manager-row">
-                        <input type="checkbox" class="pricelist-checkbox accent-indigo-600" data-id="${escapeHtml(item.id)}"
+                        <input type="checkbox" id="price-item-${escapeHtml(item.id)}" class="pricelist-checkbox accent-indigo-600" data-id="${escapeHtml(item.id)}"
                             aria-label="Select ${escapeHtml(item.name)}" ${selectedPriceListIds.has(item.id) ? 'checked' : ''}
                             onchange="togglePriceListSelection('${escapeHtml(item.id)}', this.checked)" />
                         <label for="price-item-${escapeHtml(item.id)}">${escapeHtml(item.name)}</label>
